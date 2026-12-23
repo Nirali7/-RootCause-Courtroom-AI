@@ -1,0 +1,86 @@
+{
+  "package_id": "AP-INC-E4936DCA",
+  "incident_id": "INC-E4936DCA",
+  "classification": {
+    "status": "CONFIRMED",
+    "failure_domain": "database_connectivity",
+    "severity": "HIGH"
+  },
+  "diagnosis": {
+    "root_cause": "Database connection pool saturation",
+    "initiating_cause": "Initiating trigger not established by available evidence",
+    "causal_chain": [
+      "Database connection utilisation rises",
+      "Connection acquisition begins timing out",
+      "Dependent API latency and errors increase"
+    ],
+    "confidence_score": 95,
+    "evidence_ids": [
+      "EV-DB-001",
+      "EV-DB-002",
+      "EV-DB-003",
+      "EV-DB-004"
+    ],
+    "missing_evidence": [
+      "Connection acquisition and release traces"
+    ],
+    "timeline": [
+      {
+        "evidence_id": "EV-DB-001",
+        "observed_at": "2026-12-23T16:59:07.327536+00:00",
+        "source": "Prometheus",
+        "service": "postgres",
+        "signal": "db_connections"
+      },
+      {
+        "evidence_id": "EV-DB-002",
+        "observed_at": "2026-12-23T16:59:07.327536+00:00",
+        "source": "Loki",
+        "service": "order-api",
+        "signal": "db_timeout"
+      },
+      {
+        "evidence_id": "EV-DB-003",
+        "observed_at": "2026-12-23T16:59:07.327536+00:00",
+        "source": "Loki",
+        "service": "postgres",
+        "signal": "connection_pool_saturation"
+      },
+      {
+        "evidence_id": "EV-DB-004",
+        "observed_at": "2026-12-23T16:59:07.327536+00:00",
+        "source": "Loki",
+        "service": "payment-api",
+        "signal": "db_connections"
+      }
+    ],
+    "observed_services": [
+      "order-api",
+      "payment-api",
+      "postgres"
+    ]
+  },
+  "recommendation": {
+    "action": "Review connection-pool limits, connection lifecycle and database capacity; validate changes in staging before approval.",
+    "risks": [
+      "A proposed change may affect dependent services or increase load."
+    ],
+    "impact": "Potential service recovery; impact is not quantified from the available evidence.",
+    "validation": [
+      "Validate in a non-production environment",
+      "Monitor relevant metrics, logs and error rates"
+    ],
+    "rollback": [
+      "Document the last-known-good state",
+      "Restore it if validation fails"
+    ]
+  },
+  "approval": {
+    "status": "PENDING_HUMAN_REVIEW",
+    "decision": null,
+    "reviewer": null,
+    "comments": null
+  },
+  "execution_allowed": false,
+  "data_mode": "synthetic_demo"
+}
